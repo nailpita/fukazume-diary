@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>深爪ダイアリー</title>
+<meta name="theme-color" content="#2f7a78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="深爪ダイアリー">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<style>
+/* ===== 色(爪ダイアリーと見分けがつくよう、青緑にしています) ===== */
+:root{--main:#2f7a78;--soft:#e3f1ef;--bg:#f6faf9;--card:#fff;--ink:#263534;--sub:#62736f;--line:#d9e6e3;--on:#fff;--alert:#fff1e0;--alertLine:#f0c48a;--alertInk:#4a3420}
+@media (prefers-color-scheme:dark){:root{--main:#6cc3bd;--soft:#21363a;--bg:#141c1d;--card:#1f2a2b;--ink:#e6f0ee;--sub:#9fb3af;--line:#33494a;--on:#10201f;--alert:#3a2a17;--alertLine:#7a5a2a;--alertInk:#f6e6d0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
+main,header{max-width:480px;margin:0 auto;padding:0 14px}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{padding-top:14px}
+h1{font-size:19px;margin:0;line-height:1.4}
+h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--sub);font-size:13px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.notice{background:var(--soft);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+.notice.alert{background:var(--alert);border:1px solid var(--alertLine);color:var(--alertInk)}
+.stage{background:var(--main);color:var(--on);border-radius:16px;padding:14px 16px;margin:12px 0}
+.stage .big{font-size:22px;font-weight:700;line-height:1.4}
+.kiyo{background:var(--soft,#f6e6ea);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.7}.steps{margin:0;padding-left:1.4em;line-height:1.8}.stage .small{font-size:13px;opacity:.9}
+.one{border:2px solid var(--main)}
+label.check{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer}
+label.check:last-child{border-bottom:0}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--main);flex:none;margin:0}
+button,.btn{font:inherit;min-height:44px;border:1px solid var(--main);background:transparent;color:var(--main);border-radius:999px;padding:6px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+button.fill,.btn.fill{background:var(--main);color:var(--on)}
+button.chip{border-color:var(--line);color:var(--ink);padding:6px 14px;text-align:left}
+button.chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--on)}
+button.opt{width:100%;justify-content:flex-start;text-align:left;border-radius:12px;border-color:var(--line);color:var(--ink);padding:8px 12px;margin-top:6px;line-height:1.5}
+button.opt[aria-pressed=true]{background:var(--soft);border:2px solid var(--main);font-weight:700}
+button:disabled{opacity:.35}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between;flex-wrap:nowrap}
+input[type=text],input[type=date],textarea,select{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>div{min-width:0;text-align:center}
+.frame{position:relative;aspect-ratio:3/4;border-radius:12px;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px;text-align:center;padding:4px}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame img.ghost{opacity:.4;pointer-events:none}
+.guide{position:absolute;border:2px dashed rgba(184,92,114,.85);pointer-events:none}
+.guide.g4{inset:22% 8% 30% 8%;border-radius:40% 40% 14% 14%/30% 30% 10% 10%}
+.guide.g1{inset:18% 30% 26% 30%;border-radius:45% 45% 16% 16%}
+.file{position:relative;overflow:hidden;margin-top:6px;width:100%}
+.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+details.fold>summary{list-style:none;cursor:pointer;padding:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"＋";color:var(--main)}
+details.fold[open]>summary::after{content:"－"}
+details.fold>.in{padding:0 14px 14px}
+.stat{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}
+.stat b{font-size:18px}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:0 10px;font-size:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;max-width:120px;border:0;border-radius:0;color:var(--sub);min-height:62px;flex-direction:column;font-size:12px;line-height:1.4;padding:4px}
+nav button span{font-size:20px}
+nav button[aria-current=page]{color:var(--main);font-weight:700}
+ul.tips{margin:6px 0 0;padding-left:20px;font-size:14px}
+.guide{border-color:rgba(47,122,120,.85)}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big2 button{min-height:72px;border-radius:16px;font-weight:700;line-height:1.4;padding:8px}
+button.did{border-color:var(--sub);color:var(--ink)}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.ev:last-child{border-bottom:0}
+.ok{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.cal div{border:1px solid var(--line);border-radius:10px;text-align:center;font-size:12px;padding:4px 0;line-height:1.4}
+.cal div.f3{background:var(--main);color:var(--on);border-color:var(--main)}
+.cal div.f1,.cal div.f2{background:var(--soft)}
+.cal div.fut{opacity:.4}
+.bar{height:10px;background:var(--main);border-radius:5px;min-width:2px}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="appName"></h1>
+  <p class="sub" id="step"></p>
+</header>
+<main id="view"></main>
+<nav id="nav">
+  <button data-tab="today"><span>✅</span>今日</button>
+  <button data-tab="album"><span>📷</span>きろく</button>
+  <button data-tab="review"><span>🗓</span>ふり返り</button>
+  <button data-tab="settings"><span>⚙️</span>設定</button>
+</nav>
+<script>
+"use strict";
+/* ================================================================
+   ここだけ書きかえれば、文言・URLを変えられます
+   ================================================================ */
+const CONFIG={
+  appName:"深爪ダイアリー",
+  // 30日の段階(何日目から何日目まで)
+  stages:[
+    {from:1,to:7,name:"気づく",desc:"噛む・むしるのは習慣だと知り、どんなときに多いかを記録する"},
+    {from:8,to:21,name:"減らす",desc:"きっかけを1つ減らし、代わりの行動を試す"},
+    {from:22,to:30,name:"戻っても立て直す",desc:"噛んだ日があっても記録して、翌日に戻る"},
+    {from:31,to:99999,name:"まだやめないで",desc:"週1回の見直し日を決めて続ける"}
+  ],
+  // 1〜7日目のカード。t=今日のひとつ、k=きよのより(なければ省略)
+  day7:[
+    {t:"噛む・むしるのは、意思より「習慣」。今日は、やめようとしなくて大丈夫です。",k:"私の場合は、疲れているとき、イライラしているとき、お酒に酔って気がゆるんでいるときに、気づくと噛んでいました。"},
+    {t:"触りたくなったら、アプリの「触りたくなった」を押してみましょう。"},
+    {t:"噛んだ・むしったときも、記録するだけでOKです。書けたことが、1つ前進です。"},
+    {t:"ささくれや引っかかりを、ヤスリと保湿で先になくしておきましょう。"},
+    {t:"代わりにやることを、1つ試してみましょう。"},
+    {t:"いちばん多い場面に「決めごと」を1つ作りましょう。"},
+    {t:"1週間の記録を見て、どんなときに多いか見てみましょう。"}
+  ],
+  // 8日目からの段階ごとの一言(日替わり)【仮の文言：清乃さん確認待ち】
+  daily:{
+    "減らす":["触りたくなったら、まず「触りたくなった」を押して、ひと呼吸。","いちばん多い場面の決めごとを、今日も1回ためしてみましょう。","ささくれや引っかかりは、気づいたときにヤスリで先に整えておきましょう。"],
+    "戻っても立て直す":["噛んだ日があっても、記録できたら十分です。明日また戻りましょう。","無意識のクセです。頑張りが足りないわけではありません。","代わりにできた1回を、ふり返りで数えてみましょう。"],
+    "まだやめないで":["週に1回の見直し日に、ふり返りを開いてみましょう。","決めごとは、そのまま続けて大丈夫です。","写真を見比べて、指先の変化を見てみましょう。"]
+  },
+  // 触りたくなった場面
+  scenes:["疲れている","イライラ","ひま・手持ちぶさた","考えごと","スマホ・テレビ","ささくれが気になった","その他"],
+  // 代わりにやること
+  alts:["オイル・ハンドクリームを塗る","握れる小物をにぎる","引っかかりをヤスリで整える","絆創膏・手袋で守る","手をグーにして1分にぎる","その他"],
+  // 30日チェック(毎日)
+  checks:[["prep","ささくれ・引っかかりを先に整えた"],["moist","保湿した"],["rec","記録した"]],
+  // 購入者LINEのURL(決まったら入れます。空の間はボタンを出しません)
+  lineUrl:"",
+  // 見直し日・写真の日のお知らせ時刻
+  remindTime:"20:00"
+};
+// きろくで撮る4枚(右手・左手 × 4本・親指)
+const SLOTS=[["R4","右手","人さし指〜小指",4],["R1","右手","親指",1],["L4","左手","人さし指〜小指",4],["L1","左手","親指",1]];
+
+/* ================================================================ */
+const KEY="fukazume.v1",APP="fukazume";
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const WD="日月火水木金土";
+const jp=s=>{const d=parse(s);return (d.getMonth()+1)+"月"+d.getDate()+"日（"+WD[d.getDay()]+"）"};
+const jpShort=s=>{const d=parse(s);return (d.getMonth()+1)+"/"+d.getDate()};
+const satOf=s=>addDays(s,-((parse(s).getDay()+1)%7));      // その日をふくむ週の土曜日(土〜金を1週)
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okDate=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(parse(s))&&ymd(parse(s))===s;
+const str=(v,max)=>String(v==null?"":v).slice(0,max);
+const todayStr=()=>ymd(new Date());
+const idxOk=(v,arr)=>Number.isInteger(v)&&v>=0&&v<arr.length;
+
+/* ---------- 保存データ(壊れていても止まらないように整える) ---------- */
+function blank(){return {start:"",lastBackup:"",reviewDay:6,rules:{},days:{},weeks:{}}}
+function cleanDay(v){
+  const r={};
+  for(const [k] of CONFIG.checks)if(v[k]===true)r[k]=true;
+  if(v.one===true)r.one=true;
+  if(Array.isArray(v.ev)){
+    const ev=[];for(const e of v.ev.slice(0,50)){if(!e||typeof e!=="object")continue;
+      const t=e.t==="did"?"did":e.t==="urge"?"urge":null;if(!t)continue;
+      const o={t,at:/^\d\d:\d\d$/.test(e.at)?e.at:"--:--"};
+      if(idxOk(e.s,CONFIG.scenes))o.s=e.s;
+      if(t==="urge"&&(idxOk(e.a,CONFIG.alts)||e.a===-1))o.a=e.a;
+      ev.push(o)}
+    if(ev.length)r.ev=ev;
+  }
+  if(v.memo)r.memo=str(v.memo,100);
+  return r;
+}
+function clean(src,base){
+  const o={start:base.start,lastBackup:base.lastBackup,reviewDay:base.reviewDay,rules:Object.assign({},base.rules),days:{},weeks:{}};
+  if(!src||typeof src!=="object")return o;
+  if(okDate(src.start)&&src.start<=todayStr())o.start=src.start;
+  if(okDate(src.lastBackup))o.lastBackup=src.lastBackup;
+  if(Number.isInteger(src.reviewDay)&&src.reviewDay>=0&&src.reviewDay<=6)o.reviewDay=src.reviewDay;
+  if(src.rules&&typeof src.rules==="object")for(const [k,v] of Object.entries(src.rules))if(idxOk(+k,CONFIG.scenes)&&String(+k)===k&&idxOk(v,CONFIG.alts))o.rules[k]=v;
+  if(src.days&&typeof src.days==="object")for(const [k,v] of Object.entries(src.days)){
+    if(!okDate(k)||!v||typeof v!=="object")continue;
+    const r=cleanDay(v);if(Object.keys(r).length)o.days[k]=r;
+  }
+  if(src.weeks&&typeof src.weeks==="object")for(const [k,v] of Object.entries(src.weeks)){
+    if(!okDate(k)||!v||typeof v!=="object")continue;
+    const r={};if(v.note)r.note=str(v.note,100);
+    if(Object.keys(r).length)o.weeks[k]=r;
+  }
+  return o;
+}
+let storageOk=true;
+let data=blank();
+try{const raw=localStorage.getItem(KEY);if(raw){try{data=clean(JSON.parse(raw),blank())}catch(e){}}localStorage.setItem(KEY,JSON.stringify(data))}catch(e){storageOk=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){storageOk=false;warn()}}
+
+/* ---------- 写真は IndexedDB(使えない場合はこの画面を開いている間だけ) ---------- */
+const mem={};
+const dbp=new Promise(res=>{try{const r=indexedDB.open("fukazume",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function idb(mode,fn){const db=await dbp;if(!db)return null;return new Promise((res,rej)=>{const t=db.transaction("photos",mode);const q=fn(t.objectStore("photos"));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}
+async function getPhoto(k){try{return (await idb("readonly",s=>s.get(k)))||mem[k]||null}catch(e){return mem[k]||null}}
+async function putPhoto(k,v){mem[k]=v;try{const r=await idb("readwrite",s=>s.put(v,k));if(r===null){storageOk=false;warn()}}catch(e){storageOk=false;warn()}}
+async function allPhotoKeys(){let k=[];try{k=(await idb("readonly",s=>s.getAllKeys()))||[]}catch(e){}return [...new Set([...k,...Object.keys(mem)])]}
+const PHOTO_RE=/^\d{4}-\d\d-\d\d:(R4|R1|L4|L1)$/;
+async function weeksWith(slot){return (await allPhotoKeys()).filter(k=>PHOTO_RE.test(k)&&k.endsWith(":"+slot)).map(k=>k.slice(0,10)).sort()}
+
+/* ---------- 開き方の判定 ---------- */
+const UA=navigator.userAgent||"";
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isStandalone=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+const inApp=/Line\/|Instagram|FBAN|FBAV|FB_IAB|TikTok|Twitter|YJApp|GSA\//i.test(UA);
+
+let tab="today",day=todayStr(),week=satOf(todayStr()),ghost=false,drawNo=0,slot="R4",cmpA="",cmpB="";
+let flow=null,lastMsg="";   // 記録の途中の状態 {t,s}
+
+function dayNo(d){return data.start?diffDays(data.start,d||todayStr())+1:0}
+function stageOf(n){return CONFIG.stages.find(s=>n>=s.from&&n<=s.to)||CONFIG.stages[0]}
+function stepText(){
+  if(!data.start)return "はじめる日を決めましょう";
+  const n=dayNo();if(n<1)return "";
+  return (n<=30?n+"日目 / 30日":n+"日目")+"：「"+stageOf(n).name+"」";
+}
+function warn(){if(!$("#warn"))$("#view").insertAdjacentHTML("afterbegin",'<div class="notice alert" id="warn">この画面では記録を端末に保存できません。閉じると記録がなくなる可能性があります。</div>')}
+function banners(){
+  let h="";
+  if(inApp)h+='<div class="notice alert">⚠️ <strong>この画面では記録が保存されないことがあります</strong><br>右上の「…」などから<strong>「Safariで開く」</strong>(Androidは「Chromeで開く」)を選んでから使ってください。</div>';
+  else if(isIOS&&!isStandalone)h+='<div class="notice alert">⚠️ <strong>このままだと、7日ほど開かないと記録がなくなります</strong><br>画面下の共有ボタン <strong>[↑]</strong> →「ホーム画面に追加」をして、<strong>ホーム画面のアイコンから</strong>開いてください。ホーム画面から開けば、記録と写真は残ります。<br><span class="sub">※ホーム画面のアイコンとSafariでは、記録が別々に保存されます。</span></div>';
+  if((Object.keys(data.days).length||Object.keys(data.weeks).length)&&tab!=="settings"){
+    const from=data.lastBackup||data.start||todayStr(),n=diffDays(from,todayStr());
+    if(n>=30)h+='<div class="notice">💾 <strong>'+(data.lastBackup?"最後のバックアップから"+n+"日たちました":"まだバックアップを取っていません")+'</strong><br>機種変更や故障に備えて、記録と写真を書き出しておきましょう。<p style="margin:8px 0 0"><button class="fill" id="goBackup">バックアップする</button></p></div>';
+  }
+  return h;
+}
+const dayRec=d=>data.days[d]||{};
+function setDay(k,v){const r=Object.assign({},dayRec(day));if(v===false||v===""||v==null||(Array.isArray(v)&&!v.length))delete r[k];else r[k]=v;if(Object.keys(r).length)data.days[day]=r;else delete data.days[day];save()}
+function setWeek(k,v){const r=Object.assign({},data.weeks[week]);if(!v)delete r[k];else r[k]=v;if(Object.keys(r).length)data.weeks[week]=r;else delete data.weeks[week];save()}
+const pager=(title,nextOff)=>'<div class="row between" style="margin-top:12px"><button id="prev" aria-label="前へ">‹</button><strong style="text-align:center">'+title+'</strong><button id="next" aria-label="次へ"'+(nextOff?" disabled":"")+'>›</button></div>';
+const check=(id,text,on)=>'<label class="check"><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'><span>'+text+'</span></label>';
+const ruleOf=s=>data.rules[String(s)];
+
+/* ---------- はじめる日 ---------- */
+function startCard(){
+  return '<section class="card one"><h2>はじめる日を決めましょう</h2><p class="sub">教科書を読み始めた日、または今日を選んでください。あとから設定で変えられます。</p><p style="margin:10px 0 0"><input type="date" id="startIn" value="'+todayStr()+'" max="'+todayStr()+'"></p><p style="margin:10px 0 0"><button class="fill" id="startOk">この日からはじめる</button></p></section>';
+}
+function bindStart(){if($("#startOk"))$("#startOk").onclick=()=>{const v=$("#startIn").value;if(!okDate(v)||v>todayStr()){alert("日付を選びなおしてください。");return}data.start=v;save();day=todayStr();draw()}}
+
+/* ---------- 今日 ---------- */
+function rulesBox(){
+  const ks=Object.keys(data.rules);if(!ks.length)return "";
+  return '<section class="card"><h2>わたしの決めごと</h2>'+ks.map(k=>'<p style="margin:0 0 4px">・'+esc(CONFIG.scenes[+k])+'のときは、<strong>'+esc(CONFIG.alts[data.rules[k]])+'</strong></p>').join("")+'</section>';
+}
+function flowBox(){
+  if(!flow)return "";
+  if(flow.s==null)return '<div class="ok" style="font-weight:400"><strong>'+(flow.t==="urge"?"どんな場面でしたか？":"どんな場面でしたか？")+'</strong><div class="row" style="margin-top:8px">'+CONFIG.scenes.map((x,i)=>'<button class="chip" data-scene="'+i+'">'+esc(x)+'</button>').join("")+'</div><p style="margin:8px 0 0"><button id="flowCancel">やめる</button></p></div>';
+  const r=ruleOf(flow.s),order=CONFIG.alts.map((_,i)=>i);
+  if(r!=null){order.splice(order.indexOf(r),1);order.unshift(r)}
+  return '<div class="ok" style="font-weight:400"><strong>代わりにやったことは？</strong>'+order.map(i=>'<button class="opt" data-alt="'+i+'">'+esc(CONFIG.alts[i])+(i===r?'　<span class="tag">決めごと</span>':"")+'</button>').join("")+'<button class="opt" data-alt="-1">代わりなし</button></div>';
+}
+function todayView(){
+  if(!data.start)return startCard();
+  const r=dayRec(day),today=todayStr(),n=dayNo(day),st=stageOf(n),ev=r.ev||[];
+  let h=pager(jp(day)+(day===today?" 今日":""),day>=today);
+  if(day<data.start)return h+'<div class="notice">はじめる前の日です。</div>';
+  h+='<div class="stage"><div class="small">'+(n<=30?n+"日目 / 30日":n+"日目")+'</div><div class="big">「'+esc(st.name)+'」</div><div class="small">'+esc(st.desc)+'</div></div>';
+  if(n<=7){const c=CONFIG.day7[n-1]||{};h+='<section class="card one"><h2>'+n+'日目のひとつ</h2><p style="margin:0 0 8px;font-weight:700">'+esc(c.t)+'</p>'+(c.k?'<div class="kiyo"><strong>きよのより</strong><br>'+esc(c.k)+'</div>':"")+check("one","できた",r.one)+'</section>'}
+  else{const L=CONFIG.daily[st.name]||[];if(L.length)h+='<section class="card one"><h2>今日のひとこと</h2><p style="margin:0;font-weight:700">'+esc(L[(n-8)%L.length])+'</p></section>'}
+  if(day===today&&n>30&&parse(today).getDay()===data.reviewDay)h+='<div class="notice">🗓 <strong>今日は見直し日です</strong><br><span class="sub">ふり返りを開いて、この1週間を見てみましょう。</span><p style="margin:8px 0 0"><button class="fill" id="goReview">ふり返りをひらく</button></p></div>';
+  h+='<section class="card"><h2>触りたくなったら、押す</h2><div class="big2"><button class="fill" id="urge">触りたくなった</button><button class="did" id="did">噛んだ・むしった</button></div>'+flowBox()+(lastMsg&&!flow?'<p class="ok">'+esc(lastMsg)+'</p>':"");
+  if(ev.length){h+='<p class="sub" style="margin:12px 0 4px">この日の記録（'+ev.length+'回）</p>'+ev.map((e,i)=>'<div class="ev"><span>'+esc(e.at)+'　'+(e.t==="urge"?"触りたくなった":"噛んだ・むしった")+(e.s!=null?'・'+esc(CONFIG.scenes[e.s]):"")+(e.a>=0?'<br><span class="sub">→ '+esc(CONFIG.alts[e.a])+'</span>':"")+'</span><button class="chip" data-delev="'+i+'" aria-label="この記録を消す">消す</button></div>').join("")}
+  h+='</section>'+rulesBox();
+  h+='<section class="card"><h2>30日チェック</h2>'+CONFIG.checks.map(([k,t])=>check("c_"+k,t,r[k])).join("")+'</section>';
+  h+='<section class="card"><h2>今日のひと言（任意）</h2><input type="text" id="memo" maxlength="100" placeholder="例：会議中に気づけた" value="'+esc(r.memo)+'"></section>';
+  if(CONFIG.lineUrl)h+=lineBox();
+  return h;
+}
+function lineBox(){return '<section class="card"><h2>分からないときは</h2><p class="sub">教科書の手順で分からないときは、購入者LINEで質問できます（友だち追加の日から1か月・手順確認の写真もOK）。</p><p style="margin:8px 0 0"><a class="btn fill" href="'+esc(CONFIG.lineUrl)+'" target="_blank" rel="noopener">購入者LINEをひらく</a></p></section>'}
+const nowHm=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+function addEv(e){const ev=(dayRec(day).ev||[]).slice();if(ev.length>=50){alert("1日の記録は50回までです。");return}ev.push(e);setDay("ev",ev);setDay("rec",true)}
+function todayBind(){
+  bindStart();if(!data.start)return;
+  $("#prev").onclick=()=>{day=addDays(day,-1);flow=null;lastMsg="";draw()};
+  $("#next").onclick=()=>{day=addDays(day,1);flow=null;lastMsg="";draw()};
+  if($("#goReview"))$("#goReview").onclick=()=>go("review");
+  if(!$("#urge"))return;
+  if($("#one"))$("#one").onchange=e=>setDay("one",e.target.checked);
+  $("#urge").onclick=()=>{flow={t:"urge"};lastMsg="";draw()};
+  $("#did").onclick=()=>{flow={t:"did"};lastMsg="";draw()};
+  if($("#flowCancel"))$("#flowCancel").onclick=()=>{flow=null;draw()};
+  document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{
+    const s=+b.dataset.scene;
+    if(flow.t==="did"){addEv({t:"did",at:day===todayStr()?nowHm():"--:--",s});flow=null;lastMsg="書けたことが、1つ前進です。";draw()}
+    else{flow.s=s;draw()}
+  });
+  document.querySelectorAll("[data-alt]").forEach(b=>b.onclick=()=>{
+    const a=+b.dataset.alt;addEv({t:"urge",at:day===todayStr()?nowHm():"--:--",s:flow.s,a});flow=null;
+    lastMsg=a>=0?"代わりにできた1回です。":"書けたことが、1つ前進です。";draw()});
+  document.querySelectorAll("[data-delev]").forEach(b=>b.onclick=()=>{if(!confirm("この記録を消しますか？"))return;const ev=(dayRec(day).ev||[]).slice();ev.splice(+b.dataset.delev,1);setDay("ev",ev);lastMsg="";draw()});
+  for(const [k] of CONFIG.checks)$("#c_"+k).onchange=e=>setDay(k,e.target.checked);
+  $("#memo").oninput=e=>setDay("memo",e.target.value.slice(0,100));
+}
+
+/* ---------- きろく(週1回の写真) ---------- */
+function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.8))};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+async function albumView(){
+  const w=data.weeks[week]||{},now=satOf(todayStr());
+  let h=pager(jpShort(week)+"〜"+jpShort(addDays(week,6))+" の週",week>=now);
+  h+='<section class="card"><h2>今週の指先を撮る</h2><p class="sub" style="margin-bottom:6px">片手ずつ、<strong>4本(人さし指〜小指)</strong>と<strong>親指</strong>を分けて撮ります。同じ場所・同じ明るさで、爪を真上から点線に合わせてください。</p><div class="notice" style="margin:6px 0 10px">疲れている日は、<strong>片手だけ・2枚だけ</strong>でも大丈夫。続けることがいちばん大事です。</div><div class="two">';
+  for(const [k,hand,fing,g] of SLOTS){
+    const p=await getPhoto(week+":"+k),prev=ghost?await getPhoto(addDays(week,-7)+":"+k):null;
+    h+='<div><strong style="font-size:14px">'+hand+'<br><span class="sub">'+fing+'</span></strong><div class="frame" style="margin-top:4px">'+(p?'<img src="'+p+'" alt="'+hand+fing+'の写真">':(prev?"":'<span>まだありません</span>'))+(prev?'<img class="ghost" src="'+prev+'" alt="前の週の写真">':"")+(p?"":'<div class="guide g'+g+'"></div>')+'</div><span class="btn '+(p?"":"fill ")+'file">'+(p?"撮り直す":"撮る・選ぶ")+'<input type="file" accept="image/*" data-slot="'+k+'" aria-label="'+hand+fing+'の写真を撮る・選ぶ"></span></div>';
+  }
+  h+='</div><p style="margin:10px 0 0"><button class="chip" id="ghost" aria-pressed="'+ghost+'">前の週の写真を重ねる</button></p></section>';
+  h+='<section class="card"><h2>今週の一言</h2><p class="sub">気づいたこと を1つ。</p><textarea id="wnote" rows="2" maxlength="100" placeholder="例：ギザギザが少なくなってきた">'+esc(w.note)+'</textarea></section>';
+  h+='<div class="row" style="margin-top:4px">'+SLOTS.map(([k,hand])=>'<button class="chip" data-s="'+k+'" aria-pressed="'+(slot===k)+'">'+hand+'・'+(k.endsWith("1")?"親指":"4本")+'</button>').join("")+'</div>';
+  const list=await weeksWith(slot);
+  if(list.length>=2){
+    if(!list.includes(cmpA))cmpA=list[0];if(!list.includes(cmpB))cmpB=list[list.length-1];
+    const opt=sel=>list.map(x=>'<option value="'+x+'"'+(x===sel?" selected":"")+'>'+jpShort(x)+'〜 の週</option>').join("");
+    const a=await getPhoto(cmpA+":"+slot),b=await getPhoto(cmpB+":"+slot);
+    h+='<section class="card"><h2>見比べる</h2><p class="sub" style="margin-bottom:6px">はじめのころと今を、左右に並べて見られます。</p><div class="two"><div><select id="cmpA" aria-label="左の写真">'+opt(cmpA)+'</select><div class="frame" style="margin-top:6px">'+(a?'<img src="'+a+'" alt="'+jpShort(cmpA)+'の週">':"")+'</div></div><div><select id="cmpB" aria-label="右の写真">'+opt(cmpB)+'</select><div class="frame" style="margin-top:6px">'+(b?'<img src="'+b+'" alt="'+jpShort(cmpB)+'の週">':"")+'</div></div></div></section>';
+  }else h+='<p class="sub" style="margin:10px 0">この写真が2週分たまると、左右に並べて見比べられます。</p>';
+  return h;
+}
+function albumBind(){
+  $("#prev").onclick=()=>{week=addDays(week,-7);draw()};
+  $("#next").onclick=()=>{week=addDays(week,7);draw()};
+  $("#ghost").onclick=()=>{ghost=!ghost;draw()};
+  $("#wnote").oninput=e=>setWeek("note",e.target.value.slice(0,100));
+  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{slot=b.dataset.s;cmpA=cmpB="";draw()});
+  if($("#cmpA"))$("#cmpA").onchange=e=>{cmpA=e.target.value;draw()};
+  if($("#cmpB"))$("#cmpB").onchange=e=>{cmpB=e.target.value;draw()};
+  document.querySelectorAll("[data-slot]").forEach(i=>i.onchange=async()=>{const f=i.files[0];i.value="";if(!f)return;i.disabled=true;try{await putPhoto(week+":"+i.dataset.slot,await shrink(f));draw()}catch(e){i.disabled=false;i.closest("div").insertAdjacentHTML("beforeend",'<p class="sub">この写真は読み込めませんでした。別の写真を選んでください。</p>')}});
+}
+
+/* ---------- ふり返り ---------- */
+function evIn(from,to){const out=[];for(const [d,r] of Object.entries(data.days))if(d>=from&&d<=to&&r.ev)out.push(...r.ev);return out}
+function sum(ev){return {urge:ev.filter(e=>e.t==="urge").length,did:ev.filter(e=>e.t==="did").length,alt:ev.filter(e=>e.t==="urge"&&e.a>=0).length}}
+function reviewView(){
+  if(!data.start)return '<div class="notice">「今日」の画面で、はじめる日を決めてください。</div>';
+  const t=todayStr(),a=sum(evIn(addDays(t,-13),t)),b=sum(evIn(addDays(t,-27),addDays(t,-14))),all=evIn("0000-00-00","9999-99-99");
+  let h='<section class="card"><h2>直近2週とその前2週</h2><div class="stat"><span></span><span class="sub">その前 → 直近</span>'
+   +'<span>触りたくなった</span><span><b>'+b.urge+'</b> → <b>'+a.urge+'</b> 回</span>'
+   +'<span>代わりにできた</span><span><b>'+b.alt+'</b> → <b>'+a.alt+'</b> 回</span>'
+   +'<span>噛んだ・むしった</span><span><b>'+b.did+'</b> → <b>'+a.did+'</b> 回</span></div><p class="sub" style="margin-top:8px">直近2週：'+jpShort(addDays(t,-13))+'〜'+jpShort(t)+'</p></section>';
+  const sc=CONFIG.scenes.map((_,i)=>all.filter(e=>e.s===i).length),mx=Math.max(1,...sc);
+  h+='<section class="card"><h2>場面ごとの回数（全期間）</h2>'+(all.length?'<div class="bars">'+CONFIG.scenes.map((x,i)=>'<span>'+esc(x)+'</span><div class="bar" style="width:'+Math.round(sc[i]/mx*100)+'%"></div><b>'+sc[i]+'</b>').join("")+'</div>':'<p class="sub">まだ記録がありません。「今日」の画面で「触りたくなった」を押すと、ここにたまります。</p>')+'</section>';
+  const ac=CONFIG.alts.map((_,i)=>all.filter(e=>e.a===i).length),am=Math.max(1,...ac),altAll=ac.reduce((p,c)=>p+c,0);
+  h+='<section class="card"><h2>代わりにできた回数：'+altAll+'回</h2>'+(altAll?'<div class="bars">'+CONFIG.alts.map((x,i)=>'<span>'+esc(x)+'</span><div class="bar" style="width:'+Math.round(ac[i]/am*100)+'%"></div><b>'+ac[i]+'</b>').join("")+'</div>':'<p class="sub">代わりにやったことを選ぶと、ここに数が出ます。</p>')+'</section>';
+  h+='<section class="card"><h2>わたしの決めごと</h2><p class="sub" style="margin-bottom:8px">「〇〇のときは△△をする」を場面ごとに決めます。決めた代わりが、記録のときに最初に出ます。</p>'+CONFIG.scenes.map((x,i)=>'<label style="display:block;margin:8px 0 0"><span style="font-size:14px">'+esc(x)+'のときは</span><select data-rule="'+i+'"><option value="">（決めない）</option>'+CONFIG.alts.map((y,j)=>'<option value="'+j+'"'+(ruleOf(i)===j?" selected":"")+'>'+esc(y)+'</option>').join("")+'</select></label>').join("")+'</section>';
+  h+='<section class="card"><h2>30日チェック</h2><p class="sub" style="margin-bottom:8px">チェックの数（3つ中）。濃い色は3つともできた日です。</p><div class="cal">';
+  for(let i=0;i<30;i++){const d=addDays(data.start,i),r=dayRec(d),c=CONFIG.checks.filter(([k])=>r[k]).length;h+='<div class="'+(d>t?"fut":"f"+c)+'">'+(i+1)+'日目<br>'+(d>t?"":c+"/3")+'</div>'}
+  return h+'</div></section>';
+}
+function reviewBind(){document.querySelectorAll("[data-rule]").forEach(s=>s.onchange=()=>{const k=s.dataset.rule;if(s.value==="")delete data.rules[k];else data.rules[k]=+s.value;save()})}
+
+/* ---------- お知らせ(カレンダー) ---------- */
+function nextWd(){let d=todayStr();while(parse(d).getDay()!==data.reviewDay)d=addDays(d,1);return d}
+function hm(){const [h,m]=CONFIG.remindTime.split(":");return pad(+h)+pad(+m)+"00"}
+function endHm(){const [h,m]=CONFIG.remindTime.split(":").map(Number);const t=h*60+m+15;return pad(Math.floor(t/60)%24)+pad(t%60)+"00"}
+const BYDAY=["SU","MO","TU","WE","TH","FR","SA"];
+const evTitle=()=>"見直し日・写真の日（"+CONFIG.appName+"）";
+function gcal(){const d=nextWd().replace(/-/g,"");return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(evTitle())+"&dates="+d+"T"+hm()+"/"+d+"T"+endHm()+"&ctz=Asia%2FTokyo&recur="+encodeURIComponent("RRULE:FREQ=WEEKLY;BYDAY="+BYDAY[data.reviewDay])}
+function icsText(){const d=nextWd().replace(/-/g,""),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//fukazume-diary//JA","BEGIN:VEVENT","DTSTAMP:"+stamp,"UID:"+d+"-review@fukazume-diary","DTSTART:"+d+"T"+hm(),"DTEND:"+d+"T"+endHm(),"RRULE:FREQ=WEEKLY;BYDAY="+BYDAY[data.reviewDay],"SUMMARY:"+evTitle(),"END:VEVENT","END:VCALENDAR"].join("\r\n")}
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- 設定 ---------- */
+function settingsView(){
+  return '<section class="card"><h2>見直し日（週1回）</h2><p class="sub">この曜日に、ふり返りを見て、指先の写真を撮ります。31日目からは「今日」の画面にも案内が出ます。</p><p style="margin:8px 0 0"><select id="rday" aria-label="見直しの曜日">'+[...WD].map((x,i)=>'<option value="'+i+'"'+(i===data.reviewDay?" selected":"")+'>'+x+'曜日</option>').join("")+'</select></p>'
+  +'<p class="sub" style="margin:10px 0 6px">このアプリから通知は届きません。スマホのカレンダーに入れておくと、忘れにくくなります（毎週 '+esc(CONFIG.remindTime)+'）。</p><div class="row"><button class="fill" id="ics">iPhoneのカレンダーに追加</button><a class="btn" id="gcal" href="'+gcal()+'" target="_blank" rel="noopener">Googleカレンダーに追加</a></div><p class="sub" id="calMsg" role="status" style="margin-top:8px"></p></section>'
+  +'<section class="card"><h2>はじめた日</h2><input type="date" id="startEdit" value="'+esc(data.start)+'" max="'+todayStr()+'"><p class="sub" style="margin-top:6px">変えると「何日目」の表示が変わります。記録は残ります。</p></section>'
+  +(CONFIG.lineUrl?lineBox():"")
+  +'<section class="card"><h2>バックアップ</h2><p class="sub">記録や写真は、あなたのスマホの中だけに保存されます。ブラウザのデータを消すと、記録もなくなります。機種変更の前や、月に1回は書き出してください。</p><p class="sub" style="margin-top:6px">最後の書き出し：'+(data.lastBackup?jp(data.lastBackup):"まだありません")+'</p><div class="row" style="margin-top:8px"><button class="fill" id="export">書き出す</button><span class="btn file" style="width:auto;margin:0">読み込む<input type="file" id="import" accept=".json,application/json" aria-label="バックアップを読み込む"></span></div><p class="sub" id="msg" role="status" style="margin-top:8px"></p></section>'
+  +'<section class="card"><h2>記録をなくさないために</h2><p class="sub" style="margin:0">・iPhoneはSafariで開いたあと「共有」→「ホーム画面に追加」をして、ホーム画面のアイコンから開いてください。Safariのまま7日ほど開かないと、記録がなくなることがあります。<br>・ホーム画面のアイコンとSafariでは、記録が別々に保存されます。<br>・プライベートブラウズでは、閉じると記録がなくなります。<br>・インスタやLINEの中で開くと、保存や書き出しができないことがあります。SafariかChromeで開いてください。<br>・登録やログインはありません。記録や写真は、あなたのスマホの中だけに保存され、どこにも送信されません。</p></section>';
+}
+function settingsBind(){
+  const say=t=>{$("#msg").textContent=t};
+  $("#rday").onchange=e=>{data.reviewDay=+e.target.value;save();$("#gcal").href=gcal()};
+  $("#ics").onclick=()=>{dl("fukazume-review-day.ics",icsText(),"text/calendar");$("#calMsg").textContent="カレンダーの画面が出たら「追加」を押してください。出ないときは、Safariで開いてからもう一度押すか、Googleカレンダーのボタンを使ってください。"};
+  $("#startEdit").onchange=e=>{const v=e.target.value;if(okDate(v)&&v<=todayStr()){data.start=v;save();$("#step").textContent=stepText()}else{e.target.value=data.start}};
+  $("#export").onclick=async()=>{
+    const photos={};for(const k of await allPhotoKeys())if(PHOTO_RE.test(k))photos[k]=await getPhoto(k);
+    const body=JSON.stringify({app:APP,version:1,data,photos}),name="fukazume-diary-backup-"+todayStr()+".json";
+    try{dl(name,body,"application/json");data.lastBackup=todayStr();save();say("書き出しました。ファイルが保存されたか確認してください。保存されないときは、SafariかChromeで開いてからもう一度押してください。")}catch(e){say("書き出せませんでした。")}
+  };
+  $("#import").onchange=async e=>{
+    try{
+      const j=JSON.parse(await e.target.files[0].text());
+      if(!j||j.app!==APP||!j.data||typeof j.data!=="object")throw 0;
+      const inc=clean(j.data,data),days=Object.assign({},data.days);
+      for(const [d,r] of Object.entries(inc.days)){const cur=days[d]||{},m=Object.assign({},cur,r);if(cur.ev&&r.ev){const seen=new Set(cur.ev.map(x=>JSON.stringify(x)));m.ev=cur.ev.concat(r.ev.filter(x=>!seen.has(JSON.stringify(x)))).slice(0,50)}days[d]=m}
+      data={start:inc.start||data.start,lastBackup:data.lastBackup,reviewDay:inc.reviewDay,rules:inc.rules,days,weeks:Object.assign({},data.weeks,inc.weeks)};
+      save();
+      for(const [k,v] of Object.entries(j.photos||{}))if(PHOTO_RE.test(k)&&typeof v==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v))await putPhoto(k,v);
+      e.target.value="";await draw();$("#msg").textContent="読み込みました。";
+    }catch(err){e.target.value="";say("このファイルは読み込めませんでした。")}
+  };
+}
+
+/* ---------- 画面の切りかえ ---------- */
+const views={today:[async()=>todayView(),todayBind],album:[albumView,albumBind],review:[async()=>reviewView(),reviewBind],settings:[async()=>settingsView(),settingsBind]};
+async function draw(){
+  const n=++drawNo,[make,bind]=views[tab],html=await make();
+  if(n!==drawNo)return;
+  $("#view").innerHTML=banners()+html;bind();
+  if($("#goBackup"))$("#goBackup").onclick=()=>go("settings");
+  if(!storageOk)warn();
+  $("#step").textContent=stepText();
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+}
+function go(t){tab=t;flow=null;lastMsg="";try{history.replaceState(null,"","#"+t)}catch(e){}window.scrollTo(0,0);draw()}
+$("#appName").textContent=CONFIG.appName;document.title=CONFIG.appName;
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+if(views[location.hash.slice(1)])tab=location.hash.slice(1);
+let lastToday=todayStr();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const t=todayStr();if(t!==lastToday){if(day===lastToday)day=t;if(week===satOf(lastToday))week=satOf(t);lastToday=t;draw()}});
+draw();
+</script>
+</body>
+</html>
